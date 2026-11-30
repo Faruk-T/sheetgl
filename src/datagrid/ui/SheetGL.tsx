@@ -1435,16 +1435,30 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
       const cType = (colDef.type || '').toLowerCase();
       if (cType === 'sparkline' || cType === 'action' || cType === 'dropdownbutton' || cType === 'pdf') return false;
 
+      const isNewUnsavedRow = Boolean(
+        row._isNew ||
+        row.__isNew ||
+        String(row.id ?? '').startsWith('new_') ||
+        String(row.id ?? '').startsWith('__new_') ||
+        String(row.id ?? '').startsWith('batch_')
+      );
+      const blockedByUpdatePerm =
+        permissions.allowUpdating === false && !(permissions.allowAdding === true && isNewUnsavedRow);
+
       if (
         permissions.mode === 'read' ||
         permissions.mode === 'readonly' ||
-        permissions.allowUpdating === false
+        blockedByUpdatePerm
       ) {
         if (!silent) {
           showToast(
             currentLocale.code.startsWith('tr')
-              ? 'Tablo şu anda Salt Okunur (Read-Only) modunda.'
-              : 'Grid is currently in Read-Only permission mode.',
+              ? (blockedByUpdatePerm
+                  ? 'Mevcut kayıtları güncelleme (Modify) yetkiniz yok.'
+                  : 'Tablo şu anda Salt Okunur (Read-Only) modunda.')
+              : (blockedByUpdatePerm
+                  ? 'You do not have permission to update (Modify) existing rows.'
+                  : 'Grid is currently in Read-Only permission mode.'),
             'warning'
           );
         }
