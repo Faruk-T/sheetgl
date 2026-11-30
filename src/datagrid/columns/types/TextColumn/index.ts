@@ -17,7 +17,7 @@ export const TextColumnPlugin: IColumnTypePlugin<string> = {
         return { handled: true, shouldOpenEditor: false };
       }
     }
-    return { handled: false, shouldOpenEditor: true };
+    return { handled: false, shouldOpenEditor: false };
   },
 
   onKeyDown({ event, openEditor }) {

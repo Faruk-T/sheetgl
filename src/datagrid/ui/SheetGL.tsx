@@ -3316,7 +3316,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     if (plugin.onPointerDown && vRow && vRow.type === 'data') {
       // Action, DropdownButton, PDF & RFI columns work even in read mode; mutable plugins check canEditCell
       const isActionOrPdf =
-        colType === 'action' || colType === 'dropdownbutton' || colType === 'pdf' || colType === 'rfi';
+        colType === 'action' || colType === 'dropdownbutton' || colType === 'pdf' || colType === 'rfi' || Boolean(colDef.inlineAction);
       if (isActionOrPdf || canEditCell(vRow.data, colDef, hit.row, false)) {
         // If this is an action or dropdownbutton column with menu items/options, open the dropdown overlay
         if (openDropdownMenuForCell(hit.row, hit.col, colDef, vRow.data)) {
