@@ -321,6 +321,12 @@ export interface ColumnDef {
   onPdfOpenNewTabClick?: (url: string, row: any, rowIndex: number) => void;
   /** Custom handler when clicking RFI Search (magnifier 🔍) button */
   onRfiSearchClick?: (value: any, row: any, rowIndex: number) => void;
+  /** Optional inline action button rendered on the right side inside a text cell */
+  inlineAction?: {
+    label: string;
+    width?: number;
+    onClick: (row: any, rowIndex: number, value: any) => void;
+  };
   /** Function returning whether a row/value has a signed PDF available */
   hasPdf?: (value: any, row: any) => boolean;
   /** Optional URL prefix prepended to relative file/document paths */
