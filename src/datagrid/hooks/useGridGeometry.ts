@@ -67,7 +67,7 @@ export interface UseGridGeometryReturn {
 
   // Handlers & Helpers
   handleScroll: (e: React.UIEvent<HTMLDivElement>) => void;
-  ensureCellVisible: (row: number, col: number) => void;
+  ensureCellVisible: (row: number, col: number, align?: 'auto' | 'center') => void;
   scrollTo: (options: { top?: number; left?: number; behavior?: ScrollBehavior }) => void;
   scrollToTop: () => void;
   scrollToBottom: () => void;
@@ -609,7 +609,7 @@ export function useGridGeometry({
     onRequestRender?.();
   }, [effectiveColumns.length, rowCount, onActiveOverlayClear, onScrollChange, onRequestRender]);
 
-  const ensureCellVisible = useCallback((row: number, col: number) => {
+  const ensureCellVisible = useCallback((row: number, col: number, align: 'auto' | 'center' = 'auto') => {
     const geom = geometryRef.current;
     const sc = scrollContainerRef.current;
     if (!sc) return;
@@ -627,13 +627,27 @@ export function useGridGeometry({
     if (!colRect.isFrozen && colRect.pinnedZone !== 'left' && colRect.pinnedZone !== 'right') {
       const leftBound = geom.totalLeftPinnedWidth;
       const rightBound = geom.getRightPinnedStartX();
-      if (colRect.x < leftBound) {
+      if (align === 'center') {
+        const viewportCenter = leftBound + (rightBound - leftBound) / 2;
+        const colCenter = colRect.x + colRect.width / 2;
+        const nextLeft = Math.max(0, sc.scrollLeft + (colCenter - viewportCenter));
+        sc.scrollLeft = nextLeft;
+        scrollPosRef.current.left = sc.scrollLeft;
+        onScrollChange?.(scrollPosRef.current);
+        onRequestRender?.();
+      } else if (colRect.x < leftBound) {
         sc.scrollLeft -= leftBound - colRect.x;
+        scrollPosRef.current.left = sc.scrollLeft;
+        onScrollChange?.(scrollPosRef.current);
+        onRequestRender?.();
       } else if (colRect.x + colRect.width > rightBound) {
         sc.scrollLeft += colRect.x + colRect.width - rightBound;
+        scrollPosRef.current.left = sc.scrollLeft;
+        onScrollChange?.(scrollPosRef.current);
+        onRequestRender?.();
       }
     }
-  }, []);
+  }, [onScrollChange, onRequestRender]);
 
   const scrollTo = useCallback((options: { top?: number; left?: number; behavior?: ScrollBehavior }) => {
     const sc = scrollContainerRef.current;

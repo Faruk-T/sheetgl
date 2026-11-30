@@ -165,7 +165,7 @@ export interface GridApi {
    * Programmatically focus and begin editing a cell by its row index and column ID (or column index).
    * Automatically scrolls the cell into view.
    */
-  focusCell?(rowIndex: number, columnIdOrIndex: string | number, initialChar?: string): void;
+  focusCell?(rowIndex: number, columnIdOrIndex: string | number, initialChar?: string, options?: { align?: 'auto' | 'center' }): void;
 
   /**
    * Auto-size all visible columns to mathematically best-fit their contents.

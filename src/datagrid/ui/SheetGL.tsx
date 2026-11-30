@@ -1269,14 +1269,14 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
       startEditingCell: (col: number, row: number, initialChar?: string) => {
         openEditorRef.current(row, col, initialChar);
       },
-      focusCell: (rowIndex: number, columnIdOrIndex: string | number, initialChar?: string) => {
+      focusCell: (rowIndex: number, columnIdOrIndex: string | number, initialChar?: string, options?: { align?: 'auto' | 'center' }) => {
         const geom = geometryRef.current;
         let colIdx = typeof columnIdOrIndex === 'number'
           ? columnIdOrIndex
           : geom.columns.findIndex((c) => c.id === columnIdOrIndex);
         if (colIdx < 0) colIdx = 0;
         selectCell(rowIndex, colIdx);
-        ensureCellVisible(rowIndex, colIdx);
+        ensureCellVisible(rowIndex, colIdx, options?.align ?? 'auto');
         requestAnimationFrame(() => {
           openEditorRef.current(rowIndex, colIdx, initialChar);
         });
