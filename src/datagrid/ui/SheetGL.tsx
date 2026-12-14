@@ -1761,6 +1761,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       const blockedByUpdatePerm =
         permissions.allowUpdating === false && !(permissions.allowAdding === true && isNewUnsavedRow);
 
+      if (readOnly) {
+        return false;
+      }
+
       if (
         permissions.mode === 'read' ||
         permissions.mode === 'readonly' ||
@@ -1829,7 +1833,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
       return true;
     },
-    [store, permissions, onEditingStart, currentLocale, showToast]
+    [readOnly, store, permissions, onEditingStart, currentLocale, showToast]
   );
 
   // ============================================================================
@@ -3667,7 +3671,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       // Action, DropdownButton, PDF & RFI columns work even in read mode; mutable plugins check canEditCell
       const isActionOrPdf =
         colType === 'action' || colType === 'dropdownbutton' || colType === 'pdf' || colType === 'rfi' || Boolean(colDef.inlineAction);
-      if (isActionOrPdf || canEditCell(vRow.data, colDef, hit.row, false)) {
+      if (isActionOrPdf || canEditCell(vRow.data, colDef, hit.row, true)) {
         // If this is an action or dropdownbutton column with menu items/options, open the dropdown overlay
         if (openDropdownMenuForCell(hit.row, hit.col, colDef, vRow.data)) {
           setIsDraggingSelection(false);
