@@ -157,27 +157,29 @@ export const ToolBar: React.FC<ToolBarProps> = ({
   const displayMode: ToolbarButtonDisplayMode = isMobile ? 'icon' : rawDisplayMode;
   const allowDisplayModeSwitch = toolbarConfig?.allowDisplayModeSwitch !== false;
 
-  const showBrand = toolbarConfig?.showBrand !== false;
-  const showAddRow = toolbarConfig?.showAddRow !== false;
-  const showDuplicateRow = toolbarConfig?.showDuplicateRow !== false;
-  const showDeleteRow = toolbarConfig?.showDeleteRow !== false;
-  const showUndoRedo = toolbarConfig?.showUndoRedo !== false;
-  const showSearch = toolbarConfig?.showSearch !== false;
-  const showGroupBy = toolbarConfig?.showGroupBy !== false;
-  const showClearFilters = toolbarConfig?.showClearFilters !== false;
-  const showBatchActions = toolbarConfig?.showBatchActions !== false;
-  const showPermissionsSwitch = toolbarConfig?.showPermissionsSwitch !== false;
-  const showColumnSettings = toolbarConfig?.showColumnSettings !== false;
-  const showLocaleSwitch = toolbarConfig?.showLocaleSwitch !== false;
-  const showThemeSwitch = toolbarConfig?.showThemeSwitch !== false;
-  const showExportCsv = toolbarConfig?.showExportCsv !== false;
-  const showExportExcel = propShowExportExcel ?? (toolbarConfig?.showExportExcel !== false);
-
   const isReadonlyMode = permissions?.mode === 'readonly' || permissions?.mode === 'read';
   const canAdd = !isReadonlyMode && permissions?.allowAdding !== false;
   const canDup = !isReadonlyMode && permissions?.allowDuplicating !== false;
   const canDel = !isReadonlyMode && permissions?.allowDeleting !== false;
   const canEdit = !isReadonlyMode && permissions?.allowUpdating !== false;
+
+  const showBrand = toolbarConfig?.showBrand !== false;
+  const showAddRow = !isReadonlyMode && toolbarConfig?.showAddRow !== false;
+  const showDuplicateRow = !isReadonlyMode && toolbarConfig?.showDuplicateRow !== false;
+  const showDeleteRow = !isReadonlyMode && toolbarConfig?.showDeleteRow !== false;
+  const showUndoRedo = !isReadonlyMode && toolbarConfig?.showUndoRedo !== false;
+  const showSearch = toolbarConfig?.showSearch !== false;
+  const showGroupBy = toolbarConfig?.showGroupBy !== false;
+  const showClearFilters = toolbarConfig?.showClearFilters !== false;
+  const showBatchActions = !isReadonlyMode && toolbarConfig?.showBatchActions !== false;
+  const showPermissionsSwitch = isReadonlyMode
+    ? toolbarConfig?.showPermissionsSwitch === true
+    : toolbarConfig?.showPermissionsSwitch !== false;
+  const showColumnSettings = toolbarConfig?.showColumnSettings !== false;
+  const showLocaleSwitch = toolbarConfig?.showLocaleSwitch !== false;
+  const showThemeSwitch = toolbarConfig?.showThemeSwitch !== false;
+  const showExportCsv = toolbarConfig?.showExportCsv !== false;
+  const showExportExcel = propShowExportExcel ?? (toolbarConfig?.showExportExcel !== false);
 
   const btnStyle = (
     disabled?: boolean,

@@ -72,6 +72,33 @@ describe('ContextMenuOverlay Component', () => {
     expect(screen.getByText('Export to Excel (.xls)')).toBeDefined();
   });
 
+  it('should hide all write/mutation options in cell context menu when in readonly mode', () => {
+    const callbacks = createMockCallbacks();
+
+    render(
+      <ContextMenuOverlay
+        menu={defaultCellMenu}
+        viewportWidth={1000}
+        viewportHeight={800}
+        theme={appleLight}
+        locale={enUS}
+        permissions={{ mode: 'readonly' }}
+        isCellEditable={false}
+        isGroupedByCol={false}
+        {...callbacks}
+      />
+    );
+
+    expect(screen.getByText('Copy (Excel TSV)')).toBeDefined();
+    expect(screen.getByText('Export to Excel (.xls)')).toBeDefined();
+    expect(screen.queryByText('Paste (Excel TSV)')).toBeNull();
+    expect(screen.queryByText('Duplicate Cell Down')).toBeNull();
+    expect(screen.queryByText('Clone Entire Row')).toBeNull();
+    expect(screen.queryByText('Insert Row Above')).toBeNull();
+    expect(screen.queryByText('Clear Cell Value(s)')).toBeNull();
+    expect(screen.queryByText('Delete Row')).toBeNull();
+  });
+
   it('should trigger onCopy and onClose when clicking Copy', () => {
     const callbacks = createMockCallbacks();
 
