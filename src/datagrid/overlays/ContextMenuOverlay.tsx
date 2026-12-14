@@ -272,7 +272,7 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
         width: menuWidth,
         maxHeight: Math.min(viewportHeight - 20, 520),
         overflowY: 'auto',
-        zIndex: 99999,
+        zIndex: 200010,
         backgroundColor: theme.dom.popoverBg,
         color: theme.dom.popoverText,
         border: `1px solid ${theme.dom.popoverBorder}`,

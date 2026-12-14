@@ -67,7 +67,7 @@ export const RowDetailDrawer: React.FC<RowDetailDrawerProps> = ({
         inset: 0,
         backgroundColor: 'rgba(0, 0, 0, 0.45)',
         backdropFilter: 'blur(3px)',
-        zIndex: 99990,
+        zIndex: 200000,
         display: 'flex',
         justifyContent: 'flex-end',
         animation: 'sheetgl-fade-in 0.2s ease-out',
