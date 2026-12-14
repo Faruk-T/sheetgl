@@ -4190,15 +4190,23 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     [currentLocale, showToast]
   );
 
+  const isEditableEventTarget = (target: EventTarget | null): boolean => {
+    const targetEl = target as HTMLElement | null;
+    if (!targetEl) return false;
+    if (
+      targetEl.tagName === 'INPUT' ||
+      targetEl.tagName === 'TEXTAREA' ||
+      targetEl.tagName === 'SELECT' ||
+      targetEl.isContentEditable
+    ) {
+      return true;
+    }
+    return Boolean(targetEl.closest?.('input, textarea, select, [contenteditable="true"]'));
+  };
+
   const handleCopy = (e: React.ClipboardEvent) => {
     if (activeOverlay) return;
-    const targetEl = e.target as HTMLElement | null;
-    if (
-      targetEl &&
-      (targetEl.tagName === 'INPUT' ||
-        targetEl.tagName === 'TEXTAREA' ||
-        targetEl.isContentEditable)
-    ) {
+    if (isEditableEventTarget(e.target)) {
       return;
     }
     const { col } = selectionRef.current.activeCell;
@@ -4220,6 +4228,9 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
   const handlePaste = (e: React.ClipboardEvent) => {
     if (activeOverlay) return;
+    if (isEditableEventTarget(e.target)) {
+      return;
+    }
     const text = e.clipboardData.getData('text/plain') || internalClipboardRef.current;
     if (!text) return;
     e.preventDefault();
@@ -4232,14 +4243,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (activeOverlay) return;
 
-    const targetEl = e.target as HTMLElement | null;
-    if (
-      targetEl &&
-      (targetEl.tagName === 'INPUT' ||
-        targetEl.tagName === 'TEXTAREA' ||
-        targetEl.tagName === 'SELECT' ||
-        targetEl.isContentEditable)
-    ) {
+    if (isEditableEventTarget(e.target)) {
       return;
     }
 
