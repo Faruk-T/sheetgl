@@ -325,7 +325,9 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
               <span>{menu.column.title}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                 <MaterialIcon name={menu.column.readonly ? 'lock' : 'edit'} size={12} />
-                {menu.column.readonly ? 'ReadOnly' : 'Write'}
+                {menu.column.readonly
+                  ? (isTR ? 'Salt Okunur' : 'ReadOnly')
+                  : (isTR ? 'Yazılabilir' : 'Write')}
               </span>
             </div>
 
@@ -512,7 +514,9 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
               <MaterialIcon name={isCellEditable ? 'edit' : 'lock'} size={12} />
-              {isCellEditable ? 'WRITE' : 'READONLY'}
+              {isCellEditable
+                ? (isTR ? 'YAZILABİLİR' : 'WRITE')
+                : (isTR ? 'SALT OKUNUR' : 'READONLY')}
             </span>
           </div>
 
