@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+﻿import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { ColumnDef, ColumnGroupDef, RowSelectionMode } from '../types/grid';
 import { GeometryEngine } from '../core/GeometryEngine';
 import { ColumnManager } from '../core/ColumnManager';
@@ -312,7 +312,7 @@ export function useGridGeometry({
     const pending = pendingScrollRestoreRef.current;
 
     if (sc) {
-      const totalW = geometryRef.current.totalLeftPinnedWidth + geometryRef.current.totalCenterWidth + geometryRef.current.totalRightPinnedWidth + 18;
+      const totalW = geometryRef.current.totalLeftPinnedWidth + geometryRef.current.totalCenterWidth + geometryRef.current.totalRightPinnedWidth + (geometryRef.current.totalRightPinnedWidth > 0 ? 0 : 18);
       const maxLeft = Math.max(0, totalW - sc.clientWidth);
       const totalH = geometryRef.current.headerHeight + rowCount * geometryRef.current.rowHeight + 18;
       const maxTop = Math.max(0, totalH - sc.clientHeight);
@@ -360,7 +360,7 @@ export function useGridGeometry({
         requestAnimationFrame(() => {
           const domSc = scrollContainerRef.current;
           if (!domSc) return;
-          const domTotalW = geometryRef.current.totalLeftPinnedWidth + geometryRef.current.totalCenterWidth + geometryRef.current.totalRightPinnedWidth + 18;
+          const domTotalW = geometryRef.current.totalLeftPinnedWidth + geometryRef.current.totalCenterWidth + geometryRef.current.totalRightPinnedWidth + (geometryRef.current.totalRightPinnedWidth > 0 ? 0 : 18);
           const domMaxLeft = Math.max(0, domTotalW - domSc.clientWidth);
           const domTotalH = geometryRef.current.headerHeight + rowCount * geometryRef.current.rowHeight + 18;
           const domMaxTop = Math.max(0, domTotalH - domSc.clientHeight);
@@ -818,11 +818,12 @@ export function useGridGeometry({
 
   // 9. Dimension Queries
   const getTotalWidth = useCallback((): number => {
+    const rightBuffer = geometryRef.current.totalRightPinnedWidth > 0 ? 0 : 18;
     return (
       geometryRef.current.totalLeftPinnedWidth +
       geometryRef.current.totalCenterWidth +
       geometryRef.current.totalRightPinnedWidth +
-      18
+      rightBuffer
     );
   }, []);
 
