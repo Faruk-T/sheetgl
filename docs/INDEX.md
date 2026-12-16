@@ -1,28 +1,28 @@
 # SheetGL Documentation Index
 
-Welcome to the official documentation for **SheetGL**, the ultra-fast HTML5 Canvas DataGrid for React.
+Welcome to the official documentation for **SheetGL**, the ultra-fast HTML5 Canvas & WebGL DataGrid for React.
 
 ---
 
-## 📚 Guides & Specifications
+## 🌐 Usage Guides (i18n — TR / EN)
 
-- [**Architecture & Technical Design**](file:///d:/Works/2026/datagrid/docs/ARCHITECTURE.md)
-  Deep dive into the high-performance Canvas rendering pipeline, mathematical geometry engines, prefix-sum binary search, zero-DOM vs micro-DOM lifecycles, and dual-bridge theming.
+- [**Usage Guide (English)**](./en/USAGE.md) — Concise installation, quick start, core props, 25 column types, Batch CRUD, SSRM, and keyboard shortcuts.
+- [**Kullanım Kılavuzu (Türkçe)**](./tr/USAGE.md) — Kurulum, hızlı başlangıç, temel props, 25 sütun tipi, Toplu CRUD, SSRM ve klavye kısayolları.
 
-- [**API Reference**](file:///d:/Works/2026/datagrid/docs/API_REFERENCE.md)
-  Full TypeScript interface specifications for `<SheetGL />`, `ColumnDef`, `IDataStore`, `IColumnTypePlugin`, `IGridThemeTokens`, and `IGridLocale`.
+---
 
-- [**Custom Column Plugins Guide**](file:///d:/Works/2026/datagrid/docs/CUSTOM_COLUMN_GUIDE.md)
-  Step-by-step tutorial on building custom Zero-DOM canvas painters and Micro-DOM floating cell editors conforming to SOLID principles.
+## 📚 Technical Specifications
 
-- [**Remote Operations & Enterprise REST DTO Guide**](file:///d:/Works/2026/datagrid/docs/REMOTE_OPERATIONS_GUIDE.md)
-  Guide to connecting `RemoteDataStore` to server-side APIs using standard JSON query parameters (`skip`, `take`, `sort`, `filter`, `group`) with ready-to-copy backend code in Node.js, ASP.NET Core, and Python FastAPI.
-
-- [**Engineering Architecture Masterplan**](file:///d:/Works/2026/datagrid/docs/devextreme-sheets-datagrid-implementation-plan.md)
-  The comprehensive engineering masterplan detailing benchmarks, algorithmic complexity, and feature parity roadmap.
+- [**Architecture & Technical Design**](./ARCHITECTURE.md) — Canvas rendering pipeline, geometry engines, virtualization, and dual-bridge theming.
+- [**API Reference**](./API_REFERENCE.md) — TypeScript interfaces for `<SheetGL />`, `ColumnDef`, `IDataStore`, `IColumnTypePlugin`, `IGridThemeTokens`, and `IGridLocale`.
+- [**Custom Column Plugins Guide**](./CUSTOM_COLUMN_GUIDE.md) — Building Zero-DOM canvas painters and Micro-DOM editors following SOLID principles.
+- [**Remote Operations & REST DTO Guide**](./REMOTE_OPERATIONS_GUIDE.md) — Connecting `RemoteDataStore` and `ServerSideRowStore` to Node.js, ASP.NET Core, and FastAPI backends.
+- [**Engineering Architecture Masterplan**](./devextreme-sheets-datagrid-implementation-plan.md) — Benchmarks, complexity targets, and roadmap.
 
 ---
 
 ## 🚀 Quick Links
-- [Root README](file:///d:/Works/2026/datagrid/README.md)
-- [Source Code Directory](file:///d:/Works/2026/datagrid/src/datagrid/)
+
+- [Root README](../README.md)
+- [GEO / LLM Documentation](../public/llms.txt)
+- [Source Code Directory](../src/datagrid/)
