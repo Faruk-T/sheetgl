@@ -272,7 +272,7 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
         width: menuWidth,
         maxHeight: Math.min(viewportHeight - 20, 520),
         overflowY: 'auto',
-        zIndex: 99999,
+        zIndex: 200010,
         backgroundColor: theme.dom.popoverBg,
         color: theme.dom.popoverText,
         border: `1px solid ${theme.dom.popoverBorder}`,
@@ -324,8 +324,8 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
             >
               <span>{menu.column.title}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                <MaterialIcon name={menu.column.readonly ? 'lock' : 'edit'} size={12} />
-                {menu.column.readonly
+                <MaterialIcon name={!isWriteMode || menu.column.readonly ? 'lock' : 'edit'} size={12} />
+                {!isWriteMode || menu.column.readonly
                   ? (isTR ? 'Salt Okunur' : 'ReadOnly')
                   : (isTR ? 'Yazılabilir' : 'Write')}
               </span>
@@ -398,7 +398,7 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
               undefined,
               onToggleGroupColumn
             )}
-            {renderItem(
+            {isWriteMode && renderItem(
               menu.column.readonly ? 'lock_open' : 'lock',
               menu.column.readonly
                 ? isTR
@@ -538,7 +538,7 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
             'Ctrl+C',
             onCopy
           )}
-          {renderItem(
+          {isWriteMode && renderItem(
             'content_paste',
             isTR ? 'Yapıştır (Excel TSV)' : 'Paste (Excel TSV)',
             'Ctrl+V',
@@ -546,45 +546,49 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
             !canPaste
           )}
 
-          {divider}
+          {isWriteMode && (
+            <>
+              {divider}
 
-          {renderItem(
-            'south',
-            isTR ? 'Hücreyi Aşağı Çoğalt' : 'Duplicate Cell Down',
-            'Ctrl+D',
-            onDuplicateCellDown,
-            !canDuplicate || !isCellEditable
-          )}
-          {renderItem(
-            'east',
-            isTR ? 'Hücreyi Sağa Çoğalt' : 'Duplicate Cell Right',
-            'Ctrl+R',
-            onDuplicateCellRight,
-            !canDuplicate || !isCellEditable
-          )}
-          {renderItem(
-            'library_add',
-            isTR ? 'Satırı Klonla (Clone Row)' : 'Clone Entire Row',
-            'Ctrl+Shift+D',
-            onDuplicateRow,
-            !canDuplicate || !canAdd
-          )}
+              {renderItem(
+                'south',
+                isTR ? 'Hücreyi Aşağı Çoğalt' : 'Duplicate Cell Down',
+                'Ctrl+D',
+                onDuplicateCellDown,
+                !canDuplicate || !isCellEditable
+              )}
+              {renderItem(
+                'east',
+                isTR ? 'Hücreyi Sağa Çoğalt' : 'Duplicate Cell Right',
+                'Ctrl+R',
+                onDuplicateCellRight,
+                !canDuplicate || !isCellEditable
+              )}
+              {renderItem(
+                'library_add',
+                isTR ? 'Satırı Klonla (Clone Row)' : 'Clone Entire Row',
+                'Ctrl+Shift+D',
+                onDuplicateRow,
+                !canDuplicate || !canAdd
+              )}
 
-          {divider}
+              {divider}
 
-          {renderItem(
-            'add_row_above',
-            isTR ? 'Üste Yeni Satır Ekle' : 'Insert Row Above',
-            undefined,
-            onInsertRowAbove,
-            !canAdd
-          )}
-          {renderItem(
-            'add_row_below',
-            isTR ? 'Alta Yeni Satır Ekle' : 'Insert Row Below',
-            undefined,
-            onInsertRowBelow,
-            !canAdd
+              {renderItem(
+                'add_row_above',
+                isTR ? 'Üste Yeni Satır Ekle' : 'Insert Row Above',
+                undefined,
+                onInsertRowAbove,
+                !canAdd
+              )}
+              {renderItem(
+                'add_row_below',
+                isTR ? 'Alta Yeni Satır Ekle' : 'Insert Row Below',
+                undefined,
+                onInsertRowBelow,
+                !canAdd
+              )}
+            </>
           )}
 
           {divider}
@@ -610,22 +614,26 @@ export const ContextMenuOverlay: React.FC<ContextMenuOverlayProps> = ({
             !menu.column
           )}
 
-          {divider}
+          {isWriteMode && (
+            <>
+              {divider}
 
-          {renderItem(
-            'backspace',
-            isTR ? 'Hücre Değerini Temizle' : 'Clear Cell Value(s)',
-            'Del',
-            onClearCells,
-            !isCellEditable
-          )}
-          {renderItem(
-            'delete',
-            isTR ? 'Satırı Sil (Delete Row)' : 'Delete Row',
-            undefined,
-            onDeleteRow,
-            !canDelete,
-            true
+              {renderItem(
+                'backspace',
+                isTR ? 'Hücre Değerini Temizle' : 'Clear Cell Value(s)',
+                'Del',
+                onClearCells,
+                !isCellEditable
+              )}
+              {renderItem(
+                'delete',
+                isTR ? 'Satırı Sil (Delete Row)' : 'Delete Row',
+                undefined,
+                onDeleteRow,
+                !canDelete,
+                true
+              )}
+            </>
           )}
 
           {permissions?.allowExport !== false && (onExportExcel || onExportCsv) && (

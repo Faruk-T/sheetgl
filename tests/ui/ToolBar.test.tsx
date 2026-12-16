@@ -90,15 +90,24 @@ describe('ToolBar Component', () => {
       expect(props.onDeleteRow).toHaveBeenCalled();
     });
 
-    it('should disable add/duplicate/delete buttons when in readonly mode', () => {
+    it('should hide add/duplicate/delete/undo/redo/permission-switch buttons when in readonly mode', () => {
       const props = createProps({
         permissions: { mode: 'readonly', allowAdding: false, allowDeleting: false },
+        canUndo: true,
+        canRedo: true,
+        pendingChangesCount: 2,
       });
       render(<ToolBar {...props} />);
 
-      const addBtn = screen.getByTitle('Insert New Row');
-      fireEvent.click(addBtn);
-      expect(props.onAddRow).not.toHaveBeenCalled();
+      expect(screen.queryByTitle('Insert New Row')).toBeNull();
+      expect(screen.queryByTitle('Duplicate Selected Row')).toBeNull();
+      expect(screen.queryByTitle(/Delete/i)).toBeNull();
+      expect(screen.queryByTitle(/Undo/i)).toBeNull();
+      expect(screen.queryByTitle(/Redo/i)).toBeNull();
+      expect(screen.queryByTitle('Grid Permission Mode')).toBeNull();
+      expect(screen.queryByTitle('Batch Save Changes')).toBeNull();
+      // Read-safe controls (search, export) remain visible
+      expect(screen.getByPlaceholderText(enUS.searchPlaceholder)).toBeDefined();
     });
   });
 

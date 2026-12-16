@@ -105,6 +105,12 @@ export interface SheetGLProps {
   headerHeight?: number;
   initialSort?: SortDescriptor[];
   initialGroups?: GroupDescriptor[];
+  /**
+   * Shorthand to lock the entire grid into strict read-only mode.
+   * Disables all cell editing, row insertion/deletion/duplication, clipboard paste,
+   * undo/redo, and hides write controls & permission switchers in the toolbar and context menu.
+   */
+  readOnly?: boolean;
   permissions?: GridPermissions;
   batchEditMode?: boolean;
   /**
@@ -295,9 +301,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     headerHeight = 38,
     initialSort = [],
     initialGroups = [],
+    readOnly = false,
     onToolbarConfigChange,
     onSummaryConfigChange,
-    showFormulaBar = true,
+    showFormulaBar: showFormulaBarProp,
     enterNavigation = 'auto',
     zebraStriping,
     rowAlternationEnabled,
@@ -768,13 +775,16 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   }, [rawStore]);
 
   const isGridLoading = Boolean(loading || (storeLoading && effectiveStore.getRowCount() === 0));
+  const isReadonlyMode = Boolean(readOnly || permissions?.mode === 'readonly' || permissions?.mode === 'read');
+  const showFormulaBar = showFormulaBarProp ?? !readOnly;
 
   const handleUpdatePermissions = useCallback(
     (next: GridPermissions) => {
+      if (readOnly) return;
       actions.setPermissions(next);
       onPermissionsChange?.(next);
     },
-    [actions, onPermissionsChange]
+    [actions, onPermissionsChange, readOnly]
   );
 
   const handleUpdateToolbarConfig = useCallback(
@@ -1751,6 +1761,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       const blockedByUpdatePerm =
         permissions.allowUpdating === false && !(permissions.allowAdding === true && isNewUnsavedRow);
 
+      if (readOnly) {
+        return false;
+      }
+
       if (
         permissions.mode === 'read' ||
         permissions.mode === 'readonly' ||
@@ -1819,7 +1833,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
       return true;
     },
-    [store, permissions, onEditingStart, currentLocale, showToast]
+    [readOnly, store, permissions, onEditingStart, currentLocale, showToast]
   );
 
   // ============================================================================
@@ -3657,7 +3671,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       // Action, DropdownButton, PDF & RFI columns work even in read mode; mutable plugins check canEditCell
       const isActionOrPdf =
         colType === 'action' || colType === 'dropdownbutton' || colType === 'pdf' || colType === 'rfi' || Boolean(colDef.inlineAction);
-      if (isActionOrPdf || canEditCell(vRow.data, colDef, hit.row, false)) {
+      if (isActionOrPdf || canEditCell(vRow.data, colDef, hit.row, true)) {
         // If this is an action or dropdownbutton column with menu items/options, open the dropdown overlay
         if (openDropdownMenuForCell(hit.row, hit.col, colDef, vRow.data)) {
           setIsDraggingSelection(false);
@@ -4180,15 +4194,23 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     [currentLocale, showToast]
   );
 
+  const isEditableEventTarget = (target: EventTarget | null): boolean => {
+    const targetEl = target as HTMLElement | null;
+    if (!targetEl) return false;
+    if (
+      targetEl.tagName === 'INPUT' ||
+      targetEl.tagName === 'TEXTAREA' ||
+      targetEl.tagName === 'SELECT' ||
+      targetEl.isContentEditable
+    ) {
+      return true;
+    }
+    return Boolean(targetEl.closest?.('input, textarea, select, [contenteditable="true"]'));
+  };
+
   const handleCopy = (e: React.ClipboardEvent) => {
     if (activeOverlay) return;
-    const targetEl = e.target as HTMLElement | null;
-    if (
-      targetEl &&
-      (targetEl.tagName === 'INPUT' ||
-        targetEl.tagName === 'TEXTAREA' ||
-        targetEl.isContentEditable)
-    ) {
+    if (isEditableEventTarget(e.target)) {
       return;
     }
     const { col } = selectionRef.current.activeCell;
@@ -4210,6 +4232,9 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
   const handlePaste = (e: React.ClipboardEvent) => {
     if (activeOverlay) return;
+    if (isEditableEventTarget(e.target)) {
+      return;
+    }
     const text = e.clipboardData.getData('text/plain') || internalClipboardRef.current;
     if (!text) return;
     e.preventDefault();
@@ -4222,14 +4247,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (activeOverlay) return;
 
-    const targetEl = e.target as HTMLElement | null;
-    if (
-      targetEl &&
-      (targetEl.tagName === 'INPUT' ||
-        targetEl.tagName === 'TEXTAREA' ||
-        targetEl.tagName === 'SELECT' ||
-        targetEl.isContentEditable)
-    ) {
+    if (isEditableEventTarget(e.target)) {
       return;
     }
 
@@ -4294,6 +4312,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         return;
       }
       if (k === 'z' || e.code === 'KeyZ') {
+        if (isReadonlyMode) return;
         e.preventDefault();
         if (e.shiftKey) historyRef.current.redo();
         else historyRef.current.undo();
@@ -4302,6 +4321,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         return;
       }
       if (k === 'y' || e.code === 'KeyY') {
+        if (isReadonlyMode) return;
         e.preventDefault();
         historyRef.current.redo();
         setStoreVersion((v) => v + 1);
@@ -4331,6 +4351,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
     // Alt+R for Duplicate Cell Right (keeps Ctrl+R clean for browser reload)
     if (e.altKey && (e.key === 'r' || e.key === 'R')) {
+      if (isReadonlyMode) return;
       e.preventDefault();
       handleDuplicateCellRight();
       return;
@@ -4338,6 +4359,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
     // Shift+D for Row Duplication
     if (e.shiftKey && e.key === 'D' && !e.ctrlKey && !e.metaKey) {
+      if (isReadonlyMode) return;
       e.preventDefault();
       handleDuplicateRow(row);
       return;
@@ -4405,11 +4427,13 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         break;
       case 'Enter':
       case 'F2':
+        if (isReadonlyMode) break;
         e.preventDefault();
         startEditingCell(col, row);
         break;
       case 'Delete':
       case 'Backspace':
+        if (isReadonlyMode) break;
         e.preventDefault();
         handleClearSelectedCells();
         break;
@@ -5545,6 +5569,33 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
     store.setBatchMode?.(props.batchEditMode !== false);
   }, [store, props.batchEditMode]);
 
+  const effectivePermissions = useMemo<GridPermissions | undefined>(() => {
+    if (props.readOnly) {
+      return {
+        ...props.permissions,
+        mode: props.permissions?.mode === 'read' ? 'read' : 'readonly',
+        allowAdding: false,
+        allowUpdating: false,
+        allowDeleting: false,
+        allowDuplicating: false,
+        allowClipboardPaste: false,
+        allowBatchSave: false,
+      };
+    }
+    if (props.permissions?.mode === 'readonly' || props.permissions?.mode === 'read') {
+      return {
+        ...props.permissions,
+        allowAdding: false,
+        allowUpdating: false,
+        allowDeleting: false,
+        allowDuplicating: false,
+        allowClipboardPaste: false,
+        allowBatchSave: false,
+      };
+    }
+    return props.permissions;
+  }, [props.readOnly, props.permissions]);
+
   const initialState = useMemo<Partial<GridUIState>>(() => {
     let savedSortRules: SortDescriptor[] | undefined = props.initialSort;
     let savedFilters: Record<string, ColumnFilterState> | undefined = undefined;
@@ -5574,7 +5625,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
       currentThemeName: themeInput,
       resolvedTheme: ThemeEngine.resolve(themeInput),
       currentLocale: localeInput,
-      permissions: props.permissions,
+      permissions: effectivePermissions,
       toolbarConfig:
         typeof props.toolbar === 'object'
           ? { visible: true, buttonDisplayMode: 'icon-text', ...props.toolbar }
@@ -5605,7 +5656,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
       initialState={initialState}
       theme={props.theme}
       locale={props.locale}
-      permissions={props.permissions}
+      permissions={effectivePermissions}
       selectionMode={props.selectionMode}
       toolbar={props.toolbar}
       summaryRow={props.summaryRow}

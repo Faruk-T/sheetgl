@@ -1613,7 +1613,7 @@ export const HeaderFilterPopover: React.FC<HeaderFilterPopoverProps> = ({
         maxHeight,
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 99999,
+        zIndex: 200000,
         backgroundColor: theme.dom.popoverBg,
         color: theme.dom.popoverText,
         border: `1px solid ${theme.dom.popoverBorder}`,

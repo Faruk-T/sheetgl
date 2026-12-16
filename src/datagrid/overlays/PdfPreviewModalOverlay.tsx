@@ -50,7 +50,7 @@ export const PdfPreviewModalOverlay: React.FC<PdfPreviewModalOverlayProps> = ({
         inset: 0,
         backgroundColor: 'rgba(0, 0, 0, 0.75)',
         backdropFilter: 'blur(5px)',
-        zIndex: 99999,
+        zIndex: 200020,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
