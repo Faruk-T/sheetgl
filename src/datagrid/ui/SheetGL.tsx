@@ -994,9 +994,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     requestAnimationFrame(() => {
       if (!canvasRef.current) return;
       const surfaceW =
-        gridSurfaceRef.current?.clientWidth ||
-        containerRef.current?.clientWidth ||
-        canvasRef.current.clientWidth ||
+        (scrollContainerRef.current?.clientWidth || undefined) ??
+        gridSurfaceRef.current?.clientWidth ??
+        containerRef.current?.clientWidth ??
+        canvasRef.current.clientWidth ??
         0;
       if (surfaceW > 0) {
         geometryRef.current.setViewportWidth(surfaceW);
@@ -1079,7 +1080,11 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         if (width > 0 && height > 0) {
-          geometryRef.current.setViewportWidth(width);
+          const viewportW =
+            (scrollContainerRef.current?.clientWidth || undefined) ??
+            gridSurfaceRef.current?.clientWidth ??
+            width;
+          geometryRef.current.setViewportWidth(viewportW);
           requestRenderRef.current();
         }
       }
@@ -4324,7 +4329,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             zIndex: 20,
           }}
         >
-          {/* Virtual Sizing Spacer (Adds 18px right buffer so vertical scrollbar never covers rightmost header filter icon) */}
+          {/* Virtual Sizing Spacer (Adds 18px right buffer only when no right-pinned columns exist so vertical scrollbar never covers rightmost header filter icon) */}
           <div
             style={{
               width: getTotalWidth(),
