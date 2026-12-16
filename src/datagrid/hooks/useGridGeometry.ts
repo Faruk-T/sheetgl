@@ -91,6 +91,22 @@ export interface UseGridGeometryReturn {
   getTotalHeight: (rowCount: number) => number;
 }
 
+function mergeColumnsWithVisibilityOverrides(
+  cols: ColumnDef[],
+  overrides: ReadonlyMap<string, boolean>
+): ColumnDef[] {
+  if (overrides.size === 0) return cols;
+  let changed = false;
+  const merged = cols.map((col) => {
+    if (!overrides.has(col.id)) return col;
+    const targetVisible = overrides.get(col.id)!;
+    if (col.visible === targetVisible) return col;
+    changed = true;
+    return { ...col, visible: targetVisible };
+  });
+  return changed ? merged : cols;
+}
+
 export function useGridGeometry({
   userColumns,
   rowHeight = 34,
@@ -129,18 +145,21 @@ export function useGridGeometry({
   );
   const [prevStorageKey, setPrevStorageKey] = useState<string | undefined>(storageKey);
 
+  const runtimeVisibilityOverridesRef = useRef<Map<string, boolean>>(new Map());
+
   if (prevStorageKey !== storageKey) {
     setPrevStorageKey(storageKey);
     setCustomColumnOrder(readSavedColumnOrder(storageKey));
+    runtimeVisibilityOverridesRef.current = new Map();
   }
 
-  // 1. Column state synced with props synchronously during render
+  // 1. Column state synced with props synchronously during render, preserving runtime visibility overrides
   const [columns, setColumns] = useState<ColumnDef[]>(userColumns);
   const [prevUserColumns, setPrevUserColumns] = useState<ColumnDef[]>(userColumns);
 
   if (prevUserColumns !== userColumns) {
     setPrevUserColumns(userColumns);
-    setColumns(userColumns);
+    setColumns(mergeColumnsWithVisibilityOverrides(userColumns, runtimeVisibilityOverridesRef.current));
   }
 
   // Hidden Columns state
@@ -179,7 +198,10 @@ export function useGridGeometry({
 
   // Derived effective columns with custom drag-and-drop ordering, visibility filter, and checkbox selection column
   const effectiveColumns = useMemo<ColumnDef[]>(() => {
-    const baseCols = prevUserColumns !== userColumns ? userColumns : columns;
+    const baseCols =
+      prevUserColumns !== userColumns
+        ? mergeColumnsWithVisibilityOverrides(userColumns, runtimeVisibilityOverridesRef.current)
+        : columns;
     const activeOrder = customColumnOrder && customColumnOrder.length > 0 ? customColumnOrder : columnOrder;
     const orderedCols = ColumnManager.applyColumnOrder(baseCols, activeOrder);
     const visibleCols = ColumnManager.filterVisibleColumns(orderedCols, hiddenColumns);
@@ -473,6 +495,9 @@ export function useGridGeometry({
   // 6. Column Mutation Helpers
   const updateColumnDef = useCallback(
     (colId: string, patch: Partial<ColumnDef>) => {
+      if (patch.visible !== undefined) {
+        runtimeVisibilityOverridesRef.current.set(colId, patch.visible);
+      }
       setColumns((prev) =>
         prev.map((c) => (c.id === colId ? { ...c, ...patch } : c))
       );
@@ -604,6 +629,10 @@ export function useGridGeometry({
   );
 
   const setColumnVisibility = useCallback((colId: string, visible: boolean) => {
+    runtimeVisibilityOverridesRef.current.set(colId, visible);
+    setColumns((prev) =>
+      prev.map((c) => (c.id === colId ? { ...c, visible } : c))
+    );
     setHiddenColumns((prev) => {
       const next = new Set(prev);
       if (visible) {
